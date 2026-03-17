@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Whisper Wall — An anonymous confession platform where secrets echo in the void.">
+    <title>{% block title %}Whisper Wall{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <!-- Ambient particles background -->
+    <div class="ambient-bg" aria-hidden="true">
+        <div class="particle p1"></div>
+        <div class="particle p2"></div>
+        <div class="particle p3"></div>
+        <div class="particle p4"></div>
+        <div class="particle p5"></div>
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="glass-nav" id="main-nav">
+        <div class="nav-container">
+            <a href="{{ url_for('main.index') }}" class="nav-logo">
+                <span class="logo-icon"><i data-lucide="eye"></i></span>
+                <span class="logo-text">Whisper<span class="accent">Wall</span></span>
+            </a>
+
+            <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle menu">
+                <span></span><span></span><span></span>
+            </button>
+
+            <div class="nav-links" id="nav-links">
+                <a href="{{ url_for('main.index') }}" class="nav-link {% if request.endpoint == 'main.index' %}active{% endif %}">
+                    <i data-lucide="layout-grid"></i> The Wall
+                </a>
+
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('main.submit') }}" class="nav-link {% if request.endpoint == 'main.submit' %}active{% endif %}">
+                        <i data-lucide="pen-line"></i> Confess
+                    </a>
+                    {% if current_user.is_admin %}
+                        <a href="{{ url_for('admin.dashboard') }}" class="nav-link {% if request.endpoint and request.endpoint.startswith('admin.') %}active{% endif %}">
+                            <i data-lucide="shield"></i> Admin
+                        </a>
+                    {% endif %}
+                    <div class="nav-user">
+                        <span class="user-badge"><i data-lucide="user" class="icon-xs"></i> {{ current_user.username }}</span>
+                        <a href="{{ url_for('auth.logout') }}" class="nav-link logout-link">
+                            <i data-lucide="log-out"></i> Leave
+                        </a>
+                    </div>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="nav-link {% if request.endpoint == 'auth.login' %}active{% endif %}">
+                        <i data-lucide="key-round"></i> Enter
+                    </a>
+                    <a href="{{ url_for('auth.register') }}" class="nav-link btn-register {% if request.endpoint == 'auth.register' %}active{% endif %}">
+                        <i data-lucide="sparkles"></i> Join the Void
+                    </a>
+                {% endif %}
+
+                <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
+                    <span class="theme-icon sun"><i data-lucide="sun"></i></span>
+                    <span class="theme-icon moon"><i data-lucide="moon"></i></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-container" id="flash-container">
+                {% for category, message in messages %}
+                    <div class="flash-msg flash-{{ category }}" role="alert">
+                        <span class="flash-icon">
+                            {% if category == 'success' %}<i data-lucide="check-circle-2"></i>
+                            {% elif category == 'danger' %}<i data-lucide="x-circle"></i>
+                            {% elif category == 'warning' %}<i data-lucide="alert-triangle"></i>
+                            {% elif category == 'info' %}<i data-lucide="info"></i>
+                            {% else %}<i data-lucide="message-circle"></i>{% endif %}
+                        </span>
+                        <span class="flash-text">{{ message }}</span>
+                        <button class="flash-close" onclick="this.parentElement.remove()" aria-label="Close">&times;</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="glass-footer">
+        <div class="footer-content">
+            <p class="footer-text">
+                <span class="footer-logo"><i data-lucide="eye" class="icon-xs"></i> Whisper<span class="accent">Wall</span></span>
+                <span class="footer-sep">·</span>
+                <span class="footer-tagline">Secrets echo in the void</span>
+            </p>
+            <p class="footer-copy">&copy; 2026 WhisperWall. All confessions are anonymous.</p>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+    <script>lucide.createIcons();</script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

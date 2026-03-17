@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Confession #{{ confession.id }} — Whisper Wall{% endblock %}
+
+{% block content %}
+<section class="post-section">
+    <a href="{{ url_for('main.index') }}" class="back-link">
+        <i data-lucide="arrow-left"></i> Back to the Wall
+    </a>
+
+    <article class="post-detail-card">
+        <div class="post-header">
+            <span class="post-mood">{{ confession.mood_emoji }}</span>
+            <div class="post-meta">
+                <span class="post-id">Whisper #{{ confession.id }}</span>
+                <time class="post-time" datetime="{{ confession.timestamp.isoformat() }}">
+                    {{ confession.timestamp.strftime('%B %d, %Y at %I:%M %p UTC') }}
+                </time>
+            </div>
+        </div>
+
+        <div class="post-body">
+            <p class="post-text">{{ confession.text }}</p>
+        </div>
+
+        <div class="post-stats">
+            <span class="stat-item">
+                <i data-lucide="text" class="stat-icon"></i>
+                {{ confession.word_count }} words
+            </span>
+            <span class="stat-item">
+                <i data-lucide="palette" class="stat-icon"></i>
+                Mood: {{ confession.mood_emoji }}
+            </span>
+        </div>
+
+        <div class="post-reactions">
+            <button class="reaction-btn reaction-lg like-btn {% if user_reaction == 'like' %}active{% endif %}"
+                    data-post-id="{{ confession.id }}"
+                    data-type="like"
+                    {% if not current_user.is_authenticated %}disabled title="Sign in to react"{% endif %}>
+                <i data-lucide="thumbs-up" class="reaction-icon"></i>
+                <span class="reaction-label">Like</span>
+                <span class="reaction-count" id="likes-{{ confession.id }}">{{ confession.like_count }}</span>
+            </button>
+            <button class="reaction-btn reaction-lg dislike-btn {% if user_reaction == 'dislike' %}active{% endif %}"
+                    data-post-id="{{ confession.id }}"
+                    data-type="dislike"
+                    {% if not current_user.is_authenticated %}disabled title="Sign in to react"{% endif %}>
+                <i data-lucide="thumbs-down" class="reaction-icon"></i>
+                <span class="reaction-label">Dislike</span>
+                <span class="reaction-count" id="dislikes-{{ confession.id }}">{{ confession.dislike_count }}</span>
+            </button>
+        </div>
+    </article>
+</section>
+{% endblock %}

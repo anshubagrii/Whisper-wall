@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Manage Users — Whisper Wall{% endblock %}
+
+{% block content %}
+<section class="admin-section">
+    <div class="admin-header">
+        <h1 class="admin-title">
+            <i data-lucide="users" class="admin-icon"></i>
+            User Management
+        </h1>
+        <div class="admin-nav">
+            <a href="{{ url_for('admin.dashboard') }}" class="admin-tab">Dashboard</a>
+            <a href="{{ url_for('admin.users') }}" class="admin-tab active">Users</a>
+        </div>
+    </div>
+
+    <div class="admin-panel glass-card">
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Joined</th>
+                        <th>Posts</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr class="{% if user.is_shadowbanned %}row-muzzled{% endif %}">
+                        <td>#{{ user.id }}</td>
+                        <td class="cell-username">{{ user.username }}</td>
+                        <td>{{ user.email }}</td>
+                        <td>{{ user.created_at.strftime('%b %d, %Y') if user.created_at else 'N/A' }}</td>
+                        <td>{{ user.confessions.count() }}</td>
+                        <td>
+                            <span class="badge {% if user.is_admin %}badge-admin{% else %}badge-user{% endif %}">
+                                {{ 'Admin' if user.is_admin else 'User' }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if user.is_shadowbanned %}
+                                <span class="badge badge-muzzled">Muzzled</span>
+                            {% else %}
+                                <span class="badge badge-active">Active</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if not user.is_admin %}
+                            <form method="POST" action="{{ url_for('admin.shadowban', user_id=user.id) }}" class="inline-form">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn-sm {% if user.is_shadowbanned %}btn-success{% else %}btn-warning{% endif %}">
+                                    {{ 'Unmuzzle' if user.is_shadowbanned else 'Muzzle' }}
+                                </button>
+                            </form>
+                            {% else %}
+                                <span class="badge badge-admin">Protected</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

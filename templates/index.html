@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}The Wall — Whisper Wall{% endblock %}
+
+{% block content %}
+<section class="wall-section">
+    <div class="wall-header">
+        <h1 class="wall-title">
+            <span class="title-glow">The Wall</span>
+        </h1>
+        <p class="wall-subtitle">Anonymous whispers from the void. Every secret has a voice.</p>
+        {% if current_user.is_authenticated %}
+            <a href="{{ url_for('main.submit') }}" class="btn btn-glow btn-confess-cta">
+                <i data-lucide="pen-line"></i> Cast Your Whisper
+            </a>
+        {% endif %}
+    </div>
+
+    {% if confessions %}
+        <div class="masonry-wall" id="masonry-wall">
+            {% for confession in confessions %}
+                <article class="confession-card" data-post-id="{{ confession.id }}">
+                    <a href="{{ url_for('main.view_post', id=confession.id) }}" class="card-link-overlay" aria-label="View confession #{{ confession.id }}"></a>
+                    <div class="card-header">
+                        <span class="card-mood" title="Mood">{{ confession.mood_emoji }}</span>
+                        <span class="card-time" title="{{ confession.timestamp.strftime('%B %d, %Y at %I:%M %p') }}">
+                            {{ confession.timestamp.strftime('%b %d, %Y') }}
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">{{ confession.text }}</p>
+                    </div>
+                    <div class="card-footer">
+                        <div class="reaction-group">
+                            <button class="reaction-btn like-btn {% if user_reactions.get(confession.id) == 'like' %}active{% endif %}"
+                                    data-post-id="{{ confession.id }}"
+                                    data-type="like"
+                                    {% if not current_user.is_authenticated %}disabled title="Sign in to react"{% endif %}>
+                                <i data-lucide="thumbs-up" class="reaction-icon"></i>
+                                <span class="reaction-count" id="likes-{{ confession.id }}">{{ confession.like_count }}</span>
+                            </button>
+                            <button class="reaction-btn dislike-btn {% if user_reactions.get(confession.id) == 'dislike' %}active{% endif %}"
+                                    data-post-id="{{ confession.id }}"
+                                    data-type="dislike"
+                                    {% if not current_user.is_authenticated %}disabled title="Sign in to react"{% endif %}>
+                                <i data-lucide="thumbs-down" class="reaction-icon"></i>
+                                <span class="reaction-count" id="dislikes-{{ confession.id }}">{{ confession.dislike_count }}</span>
+                            </button>
+                        </div>
+                        <span class="card-id">#{{ confession.id }}</span>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-wall">
+            <div class="empty-icon"><i data-lucide="ghost"></i></div>
+            <h2>The void is silent…</h2>
+            <p>No confessions yet. Be the first to whisper into the darkness.</p>
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('main.submit') }}" class="btn btn-glow">Cast the First Whisper</a>
+            {% else %}
+                <a href="{{ url_for('auth.register') }}" class="btn btn-glow">Join to Confess</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

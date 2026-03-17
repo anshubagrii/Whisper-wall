@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — Whisper Wall{% endblock %}
+
+{% block content %}
+<section class="admin-section">
+    <div class="admin-header">
+        <h1 class="admin-title">
+            <i data-lucide="shield" class="admin-icon"></i>
+            Command Center
+        </h1>
+        <p class="admin-subtitle">Monitor, moderate, and manage the Wall.</p>
+        <div class="admin-nav">
+            <a href="{{ url_for('admin.dashboard') }}" class="admin-tab active">Dashboard</a>
+            <a href="{{ url_for('admin.users') }}" class="admin-tab">Users</a>
+        </div>
+    </div>
+
+    <!-- Analytics Grid -->
+    <div class="analytics-grid">
+        <div class="stat-card glass-card">
+            <div class="stat-icon"><i data-lucide="users"></i></div>
+            <div class="stat-value">{{ total_users }}</div>
+            <div class="stat-label">Total Users</div>
+        </div>
+        <div class="stat-card glass-card">
+            <div class="stat-icon"><i data-lucide="file-text"></i></div>
+            <div class="stat-value">{{ total_posts }}</div>
+            <div class="stat-label">Total Confessions</div>
+        </div>
+        <div class="stat-card glass-card">
+            <div class="stat-icon"><i data-lucide="eye"></i></div>
+            <div class="stat-value">{{ visible_posts }}</div>
+            <div class="stat-label">Visible</div>
+        </div>
+        <div class="stat-card glass-card">
+            <div class="stat-icon"><i data-lucide="eye-off"></i></div>
+            <div class="stat-value">{{ hidden_posts }}</div>
+            <div class="stat-label">Hidden</div>
+        </div>
+        <div class="stat-card glass-card">
+            <div class="stat-icon stat-emoji">{{ top_emoji }}</div>
+            <div class="stat-value">{{ top_emoji_count }}</div>
+            <div class="stat-label">Top Mood</div>
+        </div>
+        <div class="stat-card glass-card">
+            <div class="stat-icon"><i data-lucide="thumbs-up"></i></div>
+            <div class="stat-value">{{ total_likes }}</div>
+            <div class="stat-label">Total Likes</div>
+        </div>
+        <div class="stat-card glass-card">
+            <div class="stat-icon"><i data-lucide="thumbs-down"></i></div>
+            <div class="stat-value">{{ total_dislikes }}</div>
+            <div class="stat-label">Total Dislikes</div>
+        </div>
+        <div class="stat-card glass-card">
+            <div class="stat-icon"><i data-lucide="volume-x"></i></div>
+            <div class="stat-value">{{ shadowbanned_count }}</div>
+            <div class="stat-label">Muzzled Users</div>
+        </div>
+    </div>
+
+    <!-- Flagged Posts -->
+    {% if flagged_posts %}
+    <div class="admin-panel glass-card">
+        <h2 class="panel-title"><i data-lucide="flag"></i> Flagged Confessions</h2>
+        <p class="panel-desc">Posts containing potentially aggressive keywords.</p>
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Mood</th>
+                        <th>Text</th>
+                        <th>Author</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in flagged_posts %}
+                    <tr class="{% if not c.is_visible %}row-hidden{% endif %}">
+                        <td>#{{ c.id }}</td>
+                        <td>{{ c.mood_emoji }}</td>
+                        <td class="cell-text">{{ c.text[:120] }}{% if c.text|length > 120 %}…{% endif %}</td>
+                        <td>{{ c.author.email }}</td>
+                        <td>
+                            <span class="badge {% if c.is_visible %}badge-visible{% else %}badge-hidden{% endif %}">
+                                {{ 'Visible' if c.is_visible else 'Hidden' }}
+                            </span>
+                        </td>
+                        <td>
+                            <form method="POST" action="{{ url_for('admin.hide_post', id=c.id) }}" class="inline-form">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn-sm {% if c.is_visible %}btn-danger{% else %}btn-success{% endif %}">
+                                    {{ 'Hide' if c.is_visible else 'Restore' }}
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Recent Confessions -->
+    <div class="admin-panel glass-card">
+        <h2 class="panel-title"><i data-lucide="clipboard-list"></i> Recent Confessions</h2>
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Mood</th>
+                        <th>Text</th>
+                        <th>Author</th>
+                        <th>Likes</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in recent_confessions %}
+                    <tr class="{% if not c.is_visible %}row-hidden{% endif %} {% if c.is_flagged %}row-flagged{% endif %}">
+                        <td>#{{ c.id }}</td>
+                        <td>{{ c.mood_emoji }}</td>
+                        <td class="cell-text">{{ c.text[:100] }}{% if c.text|length > 100 %}…{% endif %}</td>
+                        <td>{{ c.author.email }}</td>
+                        <td>{{ c.like_count }}</td>
+                        <td>{{ c.timestamp.strftime('%b %d') }}</td>
+                        <td>
+                            <span class="badge {% if c.is_visible %}badge-visible{% else %}badge-hidden{% endif %}">
+                                {{ 'Visible' if c.is_visible else 'Hidden' }}
+                            </span>
+                        </td>
+                        <td>
+                            <form method="POST" action="{{ url_for('admin.hide_post', id=c.id) }}" class="inline-form">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn-sm {% if c.is_visible %}btn-danger{% else %}btn-success{% endif %}">
+                                    {{ 'Hide' if c.is_visible else 'Restore' }}
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

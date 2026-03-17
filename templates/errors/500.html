@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}500 — The Void Trembles{% endblock %}
+
+{% block content %}
+<section class="error-section">
+    <div class="error-card glass-card">
+        <div class="error-code">500</div>
+        <div class="error-icon"><i data-lucide="zap"></i></div>
+        <h1 class="error-title">The Void Trembles</h1>
+        <p class="error-desc">Something went wrong deep within the wall. Our shadows are working to restore order.</p>
+        <a href="{{ url_for('main.index') }}" class="btn btn-glow">
+            <i data-lucide="home"></i> Return to the Wall
+        </a>
+    </div>
+</section>
+{% endblock %}

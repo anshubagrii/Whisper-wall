@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Confess — Whisper Wall{% endblock %}
+
+{% block content %}
+<section class="form-section">
+    <div class="form-card glass-form">
+        <div class="form-header">
+            <h1 class="form-title">
+                <i data-lucide="pen-line" class="form-icon"></i>
+                Cast Your Whisper
+            </h1>
+            <p class="form-subtitle">Share your truth. Your identity remains shrouded in darkness.</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('main.submit') }}" class="confession-form" id="confession-form">
+            {{ form.hidden_tag() }}
+
+            <div class="form-group">
+                <label for="text" class="form-label">Your Confession</label>
+                {{ form.text(class="form-control glass-input", id="text", placeholder="What weighs on your soul…", rows=6) }}
+                <div class="form-help">
+                    <span class="char-counter" id="char-counter">0 / 1000</span>
+                    <span class="char-min">Min: 10 characters</span>
+                </div>
+                {% for error in form.text.errors %}
+                    <span class="form-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Select Your Mood</label>
+                <div class="mood-grid" id="mood-grid">
+                    {% for value, label in form.mood_emoji.choices %}
+                        <label class="mood-option">
+                            <input type="radio" name="mood_emoji" value="{{ value }}"
+                                   {% if form.mood_emoji.data == value or (not form.mood_emoji.data and loop.first) %}checked{% endif %}>
+                            <span class="mood-card">
+                                <span class="mood-emoji-large">{{ value }}</span>
+                                <span class="mood-label">{{ label.split(' ', 1)[1] if ' ' in label else label }}</span>
+                            </span>
+                        </label>
+                    {% endfor %}
+                </div>
+                {% for error in form.mood_emoji.errors %}
+                    <span class="form-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+
+            <button type="submit" class="btn btn-glow btn-submit" id="submit-btn">
+                <i data-lucide="send"></i>
+                Cast Into the Void
+            </button>
+        </form>
+    </div>
+</section>
+{% endblock %}

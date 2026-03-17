@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Join — Whisper Wall{% endblock %}
+
+{% block content %}
+<section class="form-section">
+    <div class="form-card glass-form auth-form">
+        <div class="form-header">
+            <h1 class="form-title">
+                <i data-lucide="sparkles" class="form-icon"></i>
+                Join the Void
+            </h1>
+            <p class="form-subtitle">Create your anonymous identity. Your secrets are safe with the wall.</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.register') }}">
+            {{ form.hidden_tag() }}
+
+            <div class="form-group">
+                <label for="username" class="form-label">Username</label>
+                {{ form.username(class="form-control glass-input", id="username", placeholder="shadow_walker", autocomplete="username") }}
+                {% for error in form.username.errors %}
+                    <span class="form-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label for="email" class="form-label">Email</label>
+                {{ form.email(class="form-control glass-input", id="email", placeholder="your@email.com", autocomplete="email") }}
+                <span class="form-hint">Used for notifications only. Never displayed publicly.</span>
+                {% for error in form.email.errors %}
+                    <span class="form-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="password" class="form-label">Password</label>
+                    {{ form.password(class="form-control glass-input", id="password", placeholder="••••••••", autocomplete="new-password") }}
+                    {% for error in form.password.errors %}
+                        <span class="form-error">{{ error }}</span>
+                    {% endfor %}
+                </div>
+                <div class="form-group">
+                    <label for="confirm_password" class="form-label">Confirm</label>
+                    {{ form.confirm_password(class="form-control glass-input", id="confirm_password", placeholder="••••••••", autocomplete="new-password") }}
+                    {% for error in form.confirm_password.errors %}
+                        <span class="form-error">{{ error }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-glow btn-submit">
+                <i data-lucide="user-plus"></i>
+                Create Account
+            </button>
+        </form>
+
+        <div class="form-footer">
+            <p class="form-alt">Already have an account? <a href="{{ url_for('auth.login') }}" class="form-link accent">Sign In</a></p>
+        </div>
+    </div>
+</section>
+{% endblock %}

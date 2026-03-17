@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Sign In — Whisper Wall{% endblock %}
+
+{% block content %}
+<section class="form-section">
+    <div class="form-card glass-form auth-form">
+        <div class="form-header">
+            <h1 class="form-title">
+                <i data-lucide="key-round" class="form-icon"></i>
+                Enter the Void
+            </h1>
+            <p class="form-subtitle">Sign in to share your whispers with the wall.</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.login') }}">
+            {{ form.hidden_tag() }}
+
+            <div class="form-group">
+                <label for="email" class="form-label">Email</label>
+                {{ form.email(class="form-control glass-input", id="email", placeholder="your@email.com", autocomplete="email") }}
+                {% for error in form.email.errors %}
+                    <span class="form-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label for="password" class="form-label">Password</label>
+                {{ form.password(class="form-control glass-input", id="password", placeholder="••••••••", autocomplete="current-password") }}
+                {% for error in form.password.errors %}
+                    <span class="form-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+
+            <button type="submit" class="btn btn-glow btn-submit">
+                <i data-lucide="log-in"></i>
+                Sign In
+            </button>
+        </form>
+
+        <div class="form-footer">
+            <a href="{{ url_for('auth.forgot_password') }}" class="form-link">Forgot your password?</a>
+            <p class="form-alt">Don't have an account? <a href="{{ url_for('auth.register') }}" class="form-link accent">Join the Void</a></p>
+        </div>
+    </div>
+</section>
+{% endblock %}
